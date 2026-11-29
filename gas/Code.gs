@@ -1,13 +1,14 @@
 /**
 * ระบบติดตามแผนเงินบำรุง ปีงบประมาณ 2570 — โรงพยาบาลร้องกวาง
 * งานยุทธศาสตร์บันทึกผลใช้จ่ายรายเดือน · ผอ./กกบ. ดู dashboard
-* เวอร์ชัน v1.9 (29 พ.ย. 69) — ผู้ดูแลระบบแก้ไขกิจกรรม/นอกแผน/หน่วยงาน/ผู้ใช้ ได้ทุกอย่างผ่านเว็บ — หน้าเว็บอยู่บน GitHub Pages (repo PlanFinn70) ไฟล์นี้เป็น API
+* เวอร์ชัน v2.0 (29 พ.ย. 69) — งานยุทธศาสตร์ชี้แจงเหตุผลรายการผิดปกติรายเดือน (ชีต Reasons)
+* v1.9 — ผู้ดูแลระบบแก้ไขกิจกรรม/นอกแผน/หน่วยงาน/ผู้ใช้ ได้ทุกอย่างผ่านเว็บ — หน้าเว็บอยู่บน GitHub Pages (repo PlanFinn70) ไฟล์นี้เป็น API
 * เข้าใช้ด้วย Gmail + OTP (จำเครื่องได้ 30 วัน) · PIN 6 หลักใช้งานได้ครั้งละ 8 ชั่วโมง
 * วิธีติดตั้ง: ดู README.md
 */
-const APP_VERSION = 'v1.9';
+const APP_VERSION = 'v2.0';
 const FY = 2570;
-const SH = { plan: 'Plan', act: 'Actual', off: 'OffPlan', note: 'MonthNote', log: 'Log', imp: 'นำเข้าแผน', unit: 'Units', user: 'Users' };
+const SH = { plan: 'Plan', act: 'Actual', off: 'OffPlan', note: 'MonthNote', why: 'Reasons', log: 'Log', imp: 'นำเข้าแผน', unit: 'Units', user: 'Users' };
 const MONTHS = ['ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.'];
 const PLAN_H = ['plan_id', 'หน่วยงาน', 'รหัสกิจกรรม', 'กิจกรรม', 'ประเภท', 'งบทั้งปี']
 .concat(MONTHS.map(m => 'แผน ' + m)).concat(['ผู้รับผิดชอบ'])
@@ -19,6 +20,7 @@ const LUMPY = /ครุภัณฑ์|โครงการ|อบรม|ซ�
 const ACT_H = ['plan_id', 'เดือน(1-12)', 'ใช้จริง', 'สถานะ', 'หมายเหตุ', 'ผู้บันทึก', 'แก้ไขล่าสุด'];
 const OFF_H = ['id', 'เดือน(1-12)', 'หน่วยงาน', 'รายการ', 'จำนวนเงิน', 'เหตุผล', 'ผู้บันทึก', 'บันทึกเมื่อ', 'สถานะ'];
 const NOTE_H = ['เดือน(1-12)', 'ประเด็นเสนอ กกบ.', 'มติ/ข้อสั่งการ', 'ผู้บันทึก', 'แก้ไขล่าสุด'];
+const WHY_H = ['เดือน(1-12)', 'plan_id', 'เหตุผลชี้แจง', 'ผู้บันทึก', 'แก้ไขล่าสุด'];
 const LOG_H = ['เวลา', 'ผู้ใช้', 'การกระทำ', 'รายละเอียด', 'ผล'];
 // คอลัมน์ 5 เดิมคือ pw_hash — v1.8 ใช้เป็น "token_ver" (เปลี่ยนค่า = ยกเลิกเครื่องที่จำไว้และ session ทั้งหมดของผู้ใช้นั้น)
 const USER_H = ['username', 'ชื่อ', 'บทบาท', 'ผู้ดูแลระบบ', 'token_ver', 'salt', 'pin_hash', 'ใช้งาน', 'ต้องตั้ง PIN', 'PIN ผิดติดกัน', 'ล็อกถึง', 'เข้าใช้ล่าสุด'];
@@ -40,7 +42,7 @@ SpreadsheetApp.getUi().createMenu('แผนเงินบำรุง 2570')
 }
 function setup() {
 const ss = SpreadsheetApp.getActiveSpreadsheet();
-[[SH.plan, PLAN_H], [SH.act, ACT_H], [SH.off, OFF_H], [SH.note, NOTE_H], [SH.log, LOG_H], [SH.imp, IMP_H], [SH.unit, UNIT_H], [SH.user, USER_H]]
+[[SH.plan, PLAN_H], [SH.act, ACT_H], [SH.off, OFF_H], [SH.note, NOTE_H], [SH.why, WHY_H], [SH.log, LOG_H], [SH.imp, IMP_H], [SH.unit, UNIT_H], [SH.user, USER_H]]
 .forEach(([n, h]) => {
 let s = ss.getSheetByName(n);
 if (!s) s = ss.insertSheet(n);
@@ -150,7 +152,7 @@ requestOtp, verifyOtp, pinLogin, setMyPin,
 logout, lockNow, changePin, revokeAll,
 listUsers, saveUser, resetUser, getLog,
 importFile, listUnits, saveUnit, logPrint,
-getData, saveMonth, savePlanMonths, savePlanPatterns, addOff, voidOff, saveNote,
+getData, saveMonth, savePlanMonths, savePlanPatterns, addOff, voidOff, saveNote, saveReasons,
 savePlanItem, deletePlanItem, saveOff, deleteUnit, deleteUser
 };
 try {
@@ -470,9 +472,10 @@ const act = rows_(ss, SH.act).filter(r => r[0]).map(r => ({ id: String(r[0]), mo
 const off = rows_(ss, SH.off).filter(r => r[0] && r[8] !== 'ยกเลิก').map(r => ({
 id: String(r[0]), mo: +r[1], dept: uname[String(r[2]).trim()] || String(r[2]), item: String(r[3]), amt: num(r[4]), why: String(r[5] || '')
 }));
+const reasons = rows_(ss, SH.why).filter(r => r[1] && r[2]).map(r => ({ mo: +r[0], id: String(r[1]), why: String(r[2]), by: String(r[3] || ''), at: r[4] instanceof Date ? r[4].toISOString() : String(r[4] || '') }));
 const notes = rows_(ss, SH.note).filter(r => r[0]).map(r => ({ mo: +r[0], issue: String(r[1] || ''), order: String(r[2] || '') }));
 log_(me.u, 'เปิดดูข้อมูล', '', 'ok');
-return { role, admin: me.admin, name: me.name, ver: APP_VERSION, fy: FY, months: MONTHS, plan, act, off, notes, at: new Date().toISOString() };
+return { role, admin: me.admin, name: me.name, ver: APP_VERSION, fy: FY, months: MONTHS, plan, act, off, notes, reasons, at: new Date().toISOString() };
 }
 /** บันทึกผลรายเดือนของ 1 หน่วยงาน: rows = [{id, amt, st, note}] */
 function saveMonth(code, mo, rows) {
@@ -557,6 +560,30 @@ const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.off);
 const d = s.getDataRange().getValues();
 for (let i = 1; i < d.length; i++) if (String(d[i][0]) === id) { s.getRange(i + 1, 9).setValue('ยกเลิก'); log_(me.u, 'ยกเลิกนอกแผน', id, 'ok'); return true; }
 throw new Error('ไม่พบรายการ');
+}
+/** งานยุทธศาสตร์ชี้แจงเหตุผลรายการผิดปกติของเดือน: rows = [{id, why}] (why ว่าง = ลบ) */
+function saveReasons(code, mo, rows) {
+const me = need_(code, 'write'); mo = +mo;
+if (!(mo >= 1 && mo <= 12)) throw new Error('เดือนไม่ถูกต้อง');
+if (!Array.isArray(rows) || !rows.length) return true;
+const ss = SpreadsheetApp.getActiveSpreadsheet();
+let s = ss.getSheetByName(SH.why);
+if (!s) { s = ss.insertSheet(SH.why); s.getRange(1, 1, 1, WHY_H.length).setValues([WHY_H]).setFontWeight('bold'); s.setFrozenRows(1); }
+const lock = LockService.getScriptLock(); lock.waitLock(20000);
+try {
+const d = s.getDataRange().getValues(), at = {}, del = [], app = [], now = new Date();
+d.forEach((r, i) => { if (i) at[String(r[1]) + '|' + (+r[0])] = i + 1; });
+rows.forEach(x => {
+const id = String(x.id || ''), why = String(x.why || '').trim().slice(0, 500), k = id + '|' + mo;
+if (!id) return;
+if (at[k]) { if (why) s.getRange(at[k], 1, 1, 5).setValues([[mo, id, why, me.name || me.u, now]]); else del.push(at[k]); }
+else if (why) app.push([mo, id, why, me.name || me.u, now]);
+});
+del.sort((a, b) => b - a).forEach(r => s.deleteRow(r));
+if (app.length) s.getRange(s.getLastRow() + 1, 1, app.length, 5).setValues(app);
+log_(me.u, 'ชี้แจงเหตุผลรายการผิดปกติ', MONTHS[mo - 1] + ' ' + rows.length + ' รายการ: ' + rows.map(x => x.id + '=' + String(x.why || '').slice(0, 60)).join(' | ').slice(0, 1500), 'ok');
+} finally { lock.releaseLock(); }
+return true;
 }
 function saveNote(code, mo, issue, order) {
 const me = need_(code, 'read'); mo = +mo;
