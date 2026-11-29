@@ -169,7 +169,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </head>
 <body>
 <header>
-<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v2.1</span></div></div>
+<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v2.2</span></div></div>
 </nav>
 </header>
 <div id="v-login" class="login">
@@ -242,7 +242,6 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <button class="btn s pv" id="pg-next" title="หน้าถัดไป (→)">▶</button>
 <span class="kbd">← → เปลี่ยนหน้า · 1–5 ไปหน้านั้น</span>
 <select id="d-type"><option value="">ทุกประเภท</option></select>
-<select id="d-prio"><option value="">ทุกระดับความสำคัญ</option></select>
 <span class="sp"></span>
 <button class="btn noprs" id="btn-present">⛶ โหมดนำเสนอ</button>
 <button class="btn noprs" id="btn-xl">⬇ ดาวน์โหลด Excel</button>
@@ -462,7 +461,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <script>
 const CFG = window.APP_CONFIG || {};
 const API_URL = CFG.API_URL || '';
-const APP_VERSION = CFG.APP_VERSION || 'v2.1';
+const APP_VERSION = CFG.APP_VERSION || 'v2.2';
 const DEMO = !API_URL;
 const MO = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 const MOY = MO.map((m,i)=>m+(i<3?'69':'70'));
@@ -631,10 +630,7 @@ const types=[...new Set(D.plan.map(p=>p.type))].sort((a,b)=>a.localeCompare(b,'t
 $('d-type').innerHTML='<option value="">ทุกประเภท</option>'+types.map(t=>`<option>${esc(t)}</option>`).join('');
 const dop=DEPTS.map(d=>`<option>${esc(d)}</option>`).join('');
 $('e-dept').innerHTML=dop; $('o-dept').innerHTML=dop;
-const prios=[...new Set(D.plan.map(p=>p.prio).filter(Boolean))];
-$('d-prio').innerHTML='<option value="">ทุกระดับความสำคัญ</option>'+prios.map(t=>`<option>${esc(t)}</option>`).join('');
-$('d-prio').classList.toggle('hide',!prios.length);
-$('d-mo').onchange=$('d-type').onchange=$('d-prio').onchange=renderDash;
+$('d-mo').onchange=$('d-type').onchange=renderDash;
 $('e-mo').onchange=$('e-dept').onchange=renderEntry;
 renderDash();
 }
@@ -658,7 +654,7 @@ const offR=(a,b,d)=>sum(D.off.filter(o=>o.mo>=a&&o.mo<=b&&(!d||o.dept===d)).map(
 function pbar(p,c){const w=Math.min(100,(p||0)*100);return `<div class="pb"><div class="t"><div class="f" style="width:${w}%;background:${COL[c]}"></div></div><span>${pctS(p)}</span></div>`;}
 /* ---------- DASHBOARD ---------- */
 function renderDash(){
-const M=+$('d-mo').value, TY=$('d-type').value||$('d-prio').value, PR=$('d-prio').value, TT=$('d-type').value;
+const M=+$('d-mo').value, TY=$('d-type').value, PR='', TT=$('d-type').value;
 const P=D.plan.filter(p=>(!TT||p.type===TT)&&(!PR||p.prio===PR));
 const offs=D.off.filter(o=>o.mo<=M&&!TY);
 const annual=sum(P.map(p=>p.budget));
