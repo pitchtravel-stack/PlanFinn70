@@ -51,6 +51,7 @@ if (us.getLastRow() < 2) us.getRange(2, 1, DEFAULT_UNITS.length, 2).setValues(DE
 // บัญชีแรก = ผู้ดูแลระบบ (บัญชี Google ที่รัน setup) — เข้าเว็บด้วย Gmail นี้ รับ OTP แล้วตั้ง PIN เอง
 const uS = ss.getSheetByName(SH.user);
 key_(); // สร้างกุญแจเซ็น token
+MailApp.getRemainingDailyQuota(); // ขอสิทธิ์ส่งอีเมล OTP
 if (uS.getLastRow() < 2) {
 const email = (Session.getEffectiveUser().getEmail() || 'admin').toLowerCase();
 uS.appendRow([email, 'ผู้อำนวยการ', 'director', true, newVer_(), '', '', true, true, 0, '', '']);
@@ -135,6 +136,8 @@ let last = 11; while (last > 0 && !out[last]) last--;
 out[last] += total - out.reduce((a, b) => a + b, 0);
 return out;
 }
+/** รันครั้งเดียวในหน้า Apps Script เพื่ออนุญาตสิทธิ์ส่งอีเมล OTP (แล้ว Deploy → New version) */
+function authorizeMail() { Logger.log('ส่ง OTP ได้วันนี้อีก ' + MailApp.getRemainingDailyQuota() + ' ฉบับ'); }
 /* ================= Web API (หน้าเว็บอยู่บน GitHub Pages) ================= */
 function doGet() {
 return json_({ ok: true, app: 'planfinn70-api', version: APP_VERSION });
