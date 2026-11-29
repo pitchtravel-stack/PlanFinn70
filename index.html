@@ -122,6 +122,35 @@ tr.dirty td{background:#fffbea}
 .rp .sign div{padding-top:34px}
 body.printing>*:not(#rpt){display:none!important}
 body.printing #rpt{display:block;padding:0 4px}
+/* ---------- sidebar (v2.1) ---------- */
+.side{position:fixed;top:0;left:0;bottom:0;width:236px;background:linear-gradient(180deg,var(--bd),#0f3366);color:#fff;display:flex;flex-direction:column;padding:14px 10px;gap:2px;overflow-y:auto;z-index:30}
+.side .brand{padding:4px 8px 12px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:10px;display:flex;flex-direction:column;line-height:1.4}
+.side .brand b{font-size:17px}.side .brand span{font-size:12.5px;opacity:.8}
+.smo{display:block;font-size:12.5px;padding:0 8px 6px;color:#fff}.smo select{width:100%;margin-top:4px;font-weight:600}
+.sg{font-size:11.5px;letter-spacing:.3px;opacity:.6;padding:12px 10px 4px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:14.5px;padding:9px 10px;border-radius:8px;cursor:pointer}
+.nv i{font-style:normal;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(255,255,255,.15);font-size:12.5px;flex:none}
+.nv:hover{background:rgba(255,255,255,.1)}
+.nv.on{background:#fff;color:var(--bd);font-weight:600}.nv.on i{background:var(--bl)}
+.bd{margin-left:auto;background:var(--er);color:#fff;border-radius:10px;font-size:11.5px;padding:0 7px;line-height:18px;font-weight:600}.bd.ok{background:var(--ok)}.bd:empty{display:none}
+.side .foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.15);padding:10px 6px 0}
+.side .who{display:block;font-size:12.5px;opacity:.85;margin:0 0 8px}
+.fb{display:flex;gap:6px}.fb button{background:rgba(255,255,255,.13);border:0;color:#fff;padding:6px 10px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}.fb button:last-child{margin-left:auto}
+#nav:not(.hide)~main{margin-left:236px;max-width:none;padding:18px 26px 40px}
+body:has(#nav:not(.hide)) header{display:none}
+.burger,.sidebg{display:none}
+.pv{min-width:36px}.kbd{font-size:12px;color:var(--mu)}
+body.present .side .ng,body.present .side .who{display:none}
+body.present .nv{font-size:16px;padding:11px 10px}
+@media (max-width:900px){
+.side{transform:translateX(-100%);transition:transform .2s;width:264px}
+body.sideon .side{transform:none}
+body.sideon .sidebg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:25}
+#nav:not(.hide)~main{margin-left:0;padding:58px 12px 40px}
+#nav:not(.hide)~.burger{display:block;position:fixed;top:10px;left:10px;z-index:20;background:var(--bd);color:#fff;border:0;border-radius:8px;font-size:20px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.kbd{display:none}
+}
+@media print{.side,.burger,.sidebg{display:none!important}main{margin-left:0!important}}
 /* โหมดนำเสนอ */
 body.present{font-size:17px}
 body.present header nav,body.present .demo,body.present .noprs{display:none}
@@ -140,14 +169,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </head>
 <body>
 <header>
-<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v2.0</span></div></div>
-<nav id="nav" class="hide">
-<span class="who" id="who"></span>
-<button data-v="dash" class="on">Dashboard</button>
-<button data-v="entry" class="wr">บันทึกผลรายเดือน</button>
-<button data-v="set">ตั้งค่า</button>
-<button data-v="lock" title="ล็อกหน้าจอ">🔒</button>
-<button data-v="out">ออกจากระบบ</button>
+<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v2.1</span></div></div>
 </nav>
 </header>
 <div id="v-login" class="login">
@@ -185,13 +207,40 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <div id="m-lock" class="msg"></div>
 <div class="bar" style="margin:12px 0 0;font-size:13px"><a href="#" id="lk-forgot">ลืม PIN (ยืนยันด้วย OTP)</a><span class="sp"></span><a href="#" id="lk-out">ใช้บัญชีอื่น</a></div>
 </div></div>
+<aside id="nav" class="side hide">
+<div class="brand"><b>แผนเงินบำรุง 2570</b><span>โรงพยาบาลร้องกวาง · รายงาน กกบ.</span><span id="ver2"></span></div>
+<label class="smo">ข้อมูล ณ สิ้นเดือน<select id="d-mo"></select></label>
+<div class="sg">นำเสนอ กกบ.</div>
+<button class="nv on" data-v="ov"><i>1</i>ภาพรวม</button>
+<button class="nv" data-v="dept"><i>2</i>รายหน่วยงาน</button>
+<button class="nv" data-v="type"><i>3</i>ตามประเภทรายจ่าย</button>
+<button class="nv" data-v="ab"><i>4</i>รายการผิดปกติ<span class="bd" id="bd-ab"></span></button>
+<button class="nv" data-v="kkb"><i>5</i>ประเด็น / มติ กกบ.</button>
+<div class="ng">
+<div class="sg wr">งานยุทธศาสตร์</div>
+<button class="nv wr" data-v="entry"><i>✎</i>บันทึกผลรายเดือน</button>
+<div class="sg">ตั้งค่า</div>
+<button class="nv" data-v="set:me"><i>●</i>บัญชีของฉัน</button>
+<button class="nv ad" data-v="set:acts"><i>≡</i>กิจกรรมในแผน</button>
+<button class="nv wr" data-v="set:units"><i>⌂</i>หน่วยงาน</button>
+<button class="nv wr" data-v="set:imp"><i>⇪</i>นำเข้าไฟล์แผน</button>
+<button class="nv ad" data-v="set:users"><i>☺</i>ผู้ใช้งาน</button>
+<button class="nv ad" data-v="set:log"><i>⏱</i>ประวัติการใช้งาน</button>
+</div>
+<div class="foot"><span class="who" id="who"></span>
+<div class="fb"><button data-v="present" title="โหมดนำเสนอ (เต็มจอ)">⛶ นำเสนอ</button><button data-v="lock" title="ล็อกหน้าจอ">🔒</button><button data-v="out">ออก</button></div></div>
+</aside>
+<div id="sidebg" class="sidebg"></div>
+<button id="burger" class="burger" aria-label="เมนู">☰</button>
 <main id="app" class="hide">
 <div id="demo" class="demo hide">ต้นแบบ (prototype) · ข้อมูลสมมติ ไม่ได้เชื่อม Google Sheet</div>
 <!-- ================= DASHBOARD ================= -->
 <section id="v-dash">
 <div class="bar">
-<h2>ผลการใช้จ่าย ณ สิ้นเดือน</h2>
-<select id="d-mo"></select>
+<button class="btn s pv " id="pg-prev" title="หน้าก่อน (←)">◀</button>
+<h2 id="d-title">ภาพรวม</h2>
+<button class="btn s pv" id="pg-next" title="หน้าถัดไป (→)">▶</button>
+<span class="kbd">← → เปลี่ยนหน้า · 1–5 ไปหน้านั้น</span>
 <select id="d-type"><option value="">ทุกประเภท</option></select>
 <select id="d-prio"><option value="">ทุกระดับความสำคัญ</option></select>
 <span class="sp"></span>
@@ -199,19 +248,25 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <button class="btn noprs" id="btn-xl">⬇ ดาวน์โหลด Excel</button>
 <button class="btn p noprs" id="btn-rpt">🖨 รายงาน PDF</button>
 </div>
+<div class="dp" data-p="ov">
 <div class="kpis" id="kpis"></div>
 <div class="grid">
 <div class="panel"><h3>แผน vs ใช้จริง รายเดือน <span class="hint">(แท่ง = รายเดือน · เส้น = สะสม)</span></h3><div class="chartbox"><canvas id="ch"></canvas></div></div>
 <div class="panel"><h3>ประเด็นที่ควรพิจารณา</h3><div class="alerts" id="alerts"></div></div>
 </div>
-<div class="grid g2">
-<div class="panel">
-<h3>รายหน่วยงาน <span class="hint">คลิกแถวเพื่อดูรายกิจกรรม · คลิกหัวตารางเพื่อเรียง</span></h3>
-<div class="tbl"><table id="t-dept"></table></div>
 </div>
+<div class="dp hide" data-p="dept">
 <div class="panel">
-<h3>ตามประเภทรายจ่าย</h3><div class="types" id="types"></div>
-<h3 style="margin-top:18px">เกณฑ์สถานะ <span class="hint">(ใช้จริงเดือนนั้น ÷ แผนเดือนนั้น · รายการจ่ายปีละครั้งเทียบยอดสะสม)</span></h3>
+<h3>ผลการใช้จ่ายรายหน่วยงาน <span class="hint">คลิกแถวเพื่อดูรายกิจกรรมและเหตุผลชี้แจง · คลิกหัวตารางเพื่อเรียง</span></h3>
+<div class="tbl"><table id="t-dept"></table></div>
+<div class="hint" style="margin-top:8px"><span class="tag r">เกินแผน</span> &gt;110% · <span class="tag o">ตามแผน</span> 90–110% · <span class="tag y">ต่ำกว่าแผน</span> 70–89% · <span class="tag g">ล่าช้า</span> &lt;70% (ใช้จริงเดือนนั้น ÷ แผนเดือนนั้น · รายการจ่ายปีละครั้งเทียบยอดสะสม)</div>
+</div>
+</div>
+<div class="dp hide" data-p="type">
+<div class="grid">
+<div class="panel"><h3>ตามประเภทรายจ่าย</h3><div class="types" id="types"></div></div>
+<div class="panel">
+<h3>เกณฑ์สถานะ <span class="hint">(ใช้จริงเดือนนั้น ÷ แผนเดือนนั้น · รายการจ่ายปีละครั้งเทียบยอดสะสม)</span></h3>
 <div class="hint" style="line-height:1.9">
 <span class="tag r">เกินแผน</span> มากกว่า 110%<br>
 <span class="tag o">ตามแผน</span> 90–110%<br>
@@ -220,11 +275,23 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </div>
 </div>
 </div>
+</div>
+<div class="dp hide" data-p="ab">
+<div class="panel">
+<div class="bar" style="margin:0 0 8px"><h3 style="margin:0">รายการผิดปกติ และเหตุผลชี้แจงจากงานยุทธศาสตร์</h3><span class="sp"></span>
+<label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="dab-red" style="width:auto;margin:0">เฉพาะเกินแผน / เกินงบ</label><span class="hint" id="dab-n"></span></div>
+<div class="tbl"><table id="t-dab"></table></div>
+</div>
+</div>
+<div class="dp hide" data-p="kkb">
 <div class="panel notes">
 <div><h3>ประเด็นเสนอ กกบ.</h3><div class="box" id="n-issue"></div></div>
 <div><h3>มติ / ข้อสั่งการ</h3><div class="box" id="n-order"></div></div>
 </div>
+<div class="panel" style="margin-top:14px"><h3>รายจ่ายนอกแผนเดือนนี้</h3><div class="tbl"><table id="t-doff"></table></div></div>
+</div>
 </section>
+
 <!-- ================= ENTRY ================= -->
 <section id="v-entry" class="hide">
 <div class="bar">
@@ -274,7 +341,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </section>
 <!-- ================= SETTINGS ================= -->
 <section id="v-set" class="hide">
-<div class="subnav" id="setnav">
+<div class="subnav" id="setnav" style="display:none">
 <button data-s="me" class="on">บัญชีของฉัน</button>
 <button data-s="acts" class="ad">กิจกรรมในแผน</button>
 <button data-s="units" class="wr">หน่วยงาน</button>
@@ -395,7 +462,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <script>
 const CFG = window.APP_CONFIG || {};
 const API_URL = CFG.API_URL || '';
-const APP_VERSION = CFG.APP_VERSION || 'v2.0';
+const APP_VERSION = CFG.APP_VERSION || 'v2.1';
 const DEMO = !API_URL;
 const MO = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 const MOY = MO.map((m,i)=>m+(i<3?'69':'70'));
@@ -497,7 +564,7 @@ $('lk-pin').onkeydown=e=>{if(e.key==='Enter')$('lk-ok').click()};
 $('lk-forgot').onclick=e=>{e.preventDefault();const u=DEV&&DEV.u;FORGOT=true;toLogin('',u);lmsg('ยืนยันตัวตนด้วย OTP เพื่อตั้ง PIN ใหม่',true);};
 $('lk-out').onclick=e=>{e.preventDefault();FORGOT=false;forgetDev();toLogin('');};
 function boot(){
-$('ver').textContent=APP_VERSION+(DEMO?' · โหมดทดลอง':'');
+$('ver').textContent=APP_VERSION+(DEMO?' · โหมดทดลอง':''); $('ver2').textContent=$('ver').textContent;
 DEV=LS.get(K_DEV); if(DEV&&!(DEV.exp>Date.now())){LS.del(K_DEV);DEV=null;}
 const s=LS.get(K_S)||SSG.get(K_S);
 if(s&&s.token&&s.exp>Date.now()){CODE=s.token;EXP=s.exp;ME=s;ROLE=s.role;armExp();start();return;}
@@ -511,14 +578,44 @@ function askPin(title,cb){$('pn-s').textContent=title;$('pn-in').value='';PINCB=
 $('pn-ok').onclick=()=>{const v=$('pn-in').value;if(!/^\d{6}$/.test(v)){$('pn-s').textContent='PIN ต้องเป็นตัวเลข 6 หลัก';return}$('mpin').classList.remove('on');const c=PINCB;PINCB=null;c&&c(v);};
 $('pn-in').onkeydown=e=>{if(e.key==='Enter')$('pn-ok').click()};
 $('pn-x').onclick=()=>{$('mpin').classList.remove('on');PINCB=null;};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-const v=b.dataset.v;
+/* ---------- เมนูด้านซ้าย + หน้านำเสนอ กกบ. ---------- */
+const PAGES=[['ov','ภาพรวม'],['dept','ผลการใช้จ่ายรายหน่วยงาน'],['type','ตามประเภทรายจ่าย'],['ab','รายการผิดปกติ และเหตุผลชี้แจง'],['kkb','ประเด็นเสนอ กกบ. / มติ / นอกแผน']];
+let PAGE='ov';
+function closeSide(){document.body.classList.remove('sideon')}
+$('burger').onclick=()=>document.body.classList.add('sideon'); $('sidebg').onclick=closeSide;
+function go(v){
+closeSide();
 if(v==='out'){run('logout',[CODE],()=>{});FORGOT=false;forgetDev();toLogin('');return;}
 if(v==='lock'){doLock();return;}
-document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-['dash','entry','set'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));
-if(v==='dash')renderDash(); if(v==='entry')renderEntry(); if(v==='set')setTab('me');
+if(v==='present'){if($('v-dash').classList.contains('hide'))go(PAGE);$('btn-present').click();return;}
+const isD=PAGES.some(p=>p[0]===v), isS=v.indexOf('set:')===0;
+document.querySelectorAll('#nav .nv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+$('v-dash').classList.toggle('hide',!isD); $('v-entry').classList.toggle('hide',v!=='entry'); $('v-set').classList.toggle('hide',!isS);
+if(isD){PAGE=v;document.querySelectorAll('#v-dash .dp').forEach(x=>x.classList.toggle('hide',x.dataset.p!==v));if(D)renderDash();if(v==='ov')setTimeout(()=>chart&&chart.resize(),50);}
+if(v==='entry')renderEntry(); if(isS)setTab(v.slice(4));
+window.scrollTo(0,0);
+}
+document.querySelectorAll('#nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const step=k=>{const i=PAGES.findIndex(p=>p[0]===PAGE);go(PAGES[(i+k+PAGES.length)%PAGES.length][0]);};
+$('pg-prev').onclick=()=>step(-1); $('pg-next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+if(!D||$('app').classList.contains('hide')||$('v-dash').classList.contains('hide'))return;
+if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')||document.querySelector('.modal.on,.lockbg.on'))return;
+if(e.key==='ArrowRight'||e.key==='PageDown'){step(1);e.preventDefault();}
+else if(e.key==='ArrowLeft'||e.key==='PageUp'){step(-1);e.preventDefault();}
+else if(/^[1-5]$/.test(e.key))go(PAGES[+e.key-1][0]);
+else if(e.key==='ArrowUp'||e.key==='ArrowDown'){if(!e.altKey)return;const s=$('d-mo'),n=+s.value+(e.key==='ArrowUp'?-1:1);if(n>=1&&n<=12){s.value=n;renderDash();}e.preventDefault();}
 });
+function renderDab(M,L){
+let R=L.slice(); if($('dab-red').checked)R=R.filter(r=>r.s.c==='r'||r.iss.includes('ใช้เกินงบทั้งปี'));
+R.sort((a,b)=>((b.s.c==='r')-(a.s.c==='r'))||(Math.abs(b.x-b.c)-Math.abs(a.x-a.c)));
+const w=L.filter(r=>WHY(r.p.id,M).why).length;
+$('dab-n').textContent=L.length?`ทั้งหมด ${L.length} รายการ · ชี้แจงแล้ว ${w}`:'';
+$('t-dab').innerHTML=R.length?`<thead><tr><th>หน่วยงาน</th><th>กิจกรรม</th><th class="n">แผนที่เทียบ</th><th class="n">ใช้จริง</th><th class="n">ส่วนต่าง</th><th>ประเด็น</th><th style="min-width:300px">เหตุผล / แนวทางแก้ไข</th></tr></thead><tbody>`+
+R.map(r=>{const y=WHY(r.p.id,M).why,df=r.x-r.c;return `<tr><td>${esc(r.p.dept)}</td><td>${esc(r.p.name)}</td><td class="n">${fmt(r.c)}</td><td class="n">${fmt(r.x)}</td><td class="n" style="color:${df>0?'var(--er)':'var(--mu)'}">${df>0?'+':''}${fmt(df)}</td><td>${r.iss.map(abTag).join(' ')}</td><td style="white-space:pre-wrap">${y?esc(y):'<span class="tag y">ยังไม่ชี้แจง</span>'}</td></tr>`}).join('')+'</tbody>'
+:`<tbody><tr><td class="hint">${L.length?'ไม่มีรายการตามเงื่อนไข':'ไม่มีรายการผิดปกติในเดือนนี้'}</td></tr></tbody>`;
+}
+$('dab-red').onchange=()=>renderDash();
 /* ---------- เตรียมข้อมูล ---------- */
 let A={}, DEPTS=[], LASTMO=1;
 function prep(){
@@ -621,6 +718,11 @@ $('alerts').innerHTML=al.join('');
 const n=D.notes.find(x=>x.mo===M)||{};
 $('n-issue').innerHTML=n.issue?esc(n.issue):'<span class="hint">—</span>';
 $('n-order').innerHTML=n.order?esc(n.order):'<span class="hint">—</span>';
+$('d-title').textContent=(PAGES.find(p=>p[0]===PAGE)||PAGES[0])[1]+' · '+MOFULL[M-1];
+renderDab(M,abL);
+const nU=abL.length-abW.length; $('bd-ab').textContent=abL.length?(nU?nU+'/'+abL.length:'✓'):''; $('bd-ab').className='bd'+(nU?'':' ok');
+const om=D.off.filter(o=>o.mo===M);
+$('t-doff').innerHTML=om.length?`<thead><tr><th>หน่วยงาน</th><th>รายการ</th><th class="n">จำนวนเงิน</th><th>เหตุผล / ผู้อนุมัติ</th></tr></thead><tbody>${om.map(o=>`<tr><td>${esc(o.dept)}</td><td>${esc(o.item)}</td><td class="n">${fmt(o.amt)}</td><td>${esc(o.why)}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td>รวม</td><td class="n">${fmt(sum(om.map(o=>o.amt)))}</td><td></td></tr></tfoot>`:'<tbody><tr><td class="hint">ไม่มีรายจ่ายนอกแผนในเดือนนี้</td></tr></tbody>';
 }
 function drawChart(mPlan,mAct,M){
 const cum=a=>{let s=0;return a.map(v=>s+=v)};
