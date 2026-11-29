@@ -140,7 +140,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </head>
 <body>
 <header>
-<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v1.8</span></div></div>
+<div><h1>ติดตามการใช้จ่ายตามแผนเงินบำรุง ปีงบประมาณ 2570</h1><div class="sub">โรงพยาบาลร้องกวาง · รายงานต่อคณะกรรมการบริหารโรงพยาบาล (กกบ.) · <span style="opacity:.75" id="ver">v1.9</span></div></div>
 <nav id="nav" class="hide">
 <span class="who" id="who"></span>
 <button data-v="dash" class="on">Dashboard</button>
@@ -251,7 +251,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <label>จำนวนเงิน (บาท)<input id="o-amt" type="number" min="0"></label>
 <label>เหตุผล / ผู้อนุมัติ<input id="o-why" maxlength="300"></label>
 </div>
-<div class="bar" style="margin:10px 0"><span class="sp"></span><span id="m-off" class="msg"></span><button class="btn p" id="btn-off">เพิ่มรายการ</button></div>
+<div class="bar" style="margin:10px 0"><span class="sp"></span><span id="m-off" class="msg"></span><button class="btn hide" id="btn-offx">ยกเลิกแก้ไข</button><button class="btn p" id="btn-off">เพิ่มรายการ</button></div>
 <div class="tbl"><table id="t-off"></table></div>
 </div>
 <div class="panel" style="margin-top:14px">
@@ -267,6 +267,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <section id="v-set" class="hide">
 <div class="subnav" id="setnav">
 <button data-s="me" class="on">บัญชีของฉัน</button>
+<button data-s="acts" class="ad">กิจกรรมในแผน</button>
 <button data-s="units" class="wr">หน่วยงาน</button>
 <button data-s="imp" class="wr">นำเข้าไฟล์แผน</button>
 <button data-s="users" class="ad">ผู้ใช้งาน</button>
@@ -285,6 +286,12 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <div class="hint" id="me-dev" style="line-height:1.8"></div>
 <div class="bar" style="margin:10px 0 0"><span class="sp"></span><button class="btn" id="btn-forget">ลืมเครื่องนี้</button><button class="btn" id="btn-revoke">ออกจากระบบทุกเครื่อง</button></div>
 <div id="m-dev" class="msg"></div>
+</div>
+<div class="panel sp-acts hide">
+<div class="bar" style="margin-bottom:8px"><h3 style="margin:0">กิจกรรมในแผน <span class="hint">(ผู้ดูแลระบบ)</span></h3><span class="sp"></span>
+<select id="ac-u"></select><input id="ac-q" placeholder="ค้นหา รหัส / ชื่อกิจกรรม"><button class="btn p" id="btn-acnew">+ เพิ่มกิจกรรม</button></div>
+<div class="hint" id="ac-sum" style="margin-bottom:6px"></div>
+<div class="tbl" style="max-height:600px"><table id="t-acts"></table></div>
 </div>
 <div class="panel sp-units hide" style="max-width:760px">
 <h3>รายชื่อหน่วยงาน</h3>
@@ -341,6 +348,24 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <label><div class="hint">เหตุผลการปรับแผน (จำเป็น)</div><input id="ma-why" maxlength="200" style="width:100%" placeholder="เช่น เลื่อนจัดซื้อเป็น มี.ค. รอราคากลาง"></label>
 <div class="bar" style="margin:12px 0 0"><span class="sp"></span><span id="m-adj" class="msg"></span><button class="btn p" id="ma-save">บันทึกการปรับแผน</button></div>
 </div></div>
+<div class="modal" id="mact"><div class="in" style="max-width:860px">
+<div class="bar"><h2 id="ak-t" style="font-size:18px">เพิ่มกิจกรรม</h2><span class="sp"></span><button class="btn" onclick="$('mact').classList.remove('on')">ปิด</button></div>
+<div class="f2">
+<label>หน่วยงาน<select id="ak-u"></select></label>
+<label>รหัสกิจกรรม<input id="ak-c" maxlength="30"></label>
+<label style="grid-column:span 2">ชื่อกิจกรรม<input id="ak-n" maxlength="300"></label>
+<label>ประเภท<input id="ak-ty" list="dl-ty" maxlength="80"></label>
+<label>ความสำคัญ<input id="ak-p" list="dl-pr" maxlength="40"></label>
+<label>งบทั้งปี (บาท)<input id="ak-b" type="number" min="0" step="0.01"></label>
+<label>ผู้รับผิดชอบ<input id="ak-o" maxlength="120"></label>
+</div>
+<datalist id="dl-ty"></datalist><datalist id="dl-pr"></datalist>
+<div class="bar" style="margin:12px 0 0"><b>แผนรายเดือน</b><span class="sp"></span><button class="btn s" id="ak-even">เฉลี่ย 12 เดือน</button><select id="ak-once" style="padding:4px 6px"></select><button class="btn s" id="ak-1">ใส่ทั้งก้อนเดือนนี้</button></div>
+<div class="mgrid" id="ak-grid"></div>
+<div id="ak-sum" class="hint"></div>
+<label style="display:block;margin-top:10px"><div class="hint">เหตุผลการเพิ่ม/แก้ไข (จำเป็นเมื่อแก้ไข — บันทึกใน log)</div><input id="ak-why" maxlength="200" style="width:100%"></label>
+<div class="bar" style="margin:12px 0 0"><button class="btn" id="ak-del" style="color:var(--er)">ลบกิจกรรมนี้</button><span class="sp"></span><span id="m-ak" class="msg"></span><button class="btn p" id="ak-save">บันทึก</button></div>
+</div></div>
 <div class="modal" id="mpin"><div class="in" style="max-width:340px;text-align:center">
 <h3 id="pn-t" style="margin:4px 0">ยืนยันด้วย PIN</h3><div class="hint" id="pn-s"></div>
 <input id="pn-in" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
@@ -361,7 +386,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 <script>
 const CFG = window.APP_CONFIG || {};
 const API_URL = CFG.API_URL || '';
-const APP_VERSION = CFG.APP_VERSION || 'v1.8';
+const APP_VERSION = CFG.APP_VERSION || 'v1.9';
 const DEMO = !API_URL;
 const MO = ['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 const MOY = MO.map((m,i)=>m+(i<3?'69':'70'));
@@ -786,8 +811,9 @@ $('t-entry').querySelectorAll('.amt').forEach(i=>i.oninput=upd); upd();
 $('m-entry').textContent='';
 // นอกแผน + ข้อความ
 const offs=D.off.filter(o=>o.mo===M);
-$('t-off').innerHTML=offs.length?`<thead><tr><th>หน่วยงาน</th><th>รายการ</th><th class="n">จำนวนเงิน</th><th>เหตุผล</th><th></th></tr></thead><tbody>${offs.map(o=>`<tr><td>${esc(o.dept)}</td><td>${esc(o.item)}</td><td class="n">${fmt(o.amt)}</td><td class="hint">${esc(o.why)}</td><td><button class="btn s" data-id="${esc(o.id)}">ยกเลิก</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="hint">ไม่มีรายการนอกแผนในเดือนนี้</td></tr></tbody>';
-$('t-off').querySelectorAll('button').forEach(b=>b.onclick=()=>askPin('ยืนยันยกเลิกรายจ่ายนอกแผน',pin=>run('voidOff',[CODE,b.dataset.id,pin],()=>load(renderEntry))));
+$('t-off').innerHTML=offs.length?`<thead><tr><th>หน่วยงาน</th><th>รายการ</th><th class="n">จำนวนเงิน</th><th>เหตุผล</th><th></th></tr></thead><tbody>${offs.map(o=>`<tr><td>${esc(o.dept)}</td><td>${esc(o.item)}</td><td class="n">${fmt(o.amt)}</td><td class="hint">${esc(o.why)}</td><td style="white-space:nowrap">${ME.admin?`<button class="btn s oe" data-id="${esc(o.id)}">แก้ไข</button> `:''}<button class="btn s ov" data-id="${esc(o.id)}">ยกเลิก</button></td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="hint">ไม่มีรายการนอกแผนในเดือนนี้</td></tr></tbody>';
+$('t-off').querySelectorAll('.oe').forEach(b=>b.onclick=()=>{const o=D.off.find(x=>x.id===b.dataset.id);OFFE=o.id;$('o-dept').value=o.dept;$('o-item').value=o.item;$('o-amt').value=o.amt;$('o-why').value=o.why;$('btn-off').textContent='บันทึกการแก้ไข';$('btn-offx').classList.remove('hide');$('o-item').focus();});
+$('t-off').querySelectorAll('.ov').forEach(b=>b.onclick=()=>askPin('ยืนยันยกเลิกรายจ่ายนอกแผน',pin=>run('voidOff',[CODE,b.dataset.id,pin],()=>load(renderEntry))));
 const n=D.notes.find(x=>x.mo===M)||{}; $('n-i').value=n.issue||''; $('n-o').value=n.order||'';
 }
 $('btn-save').onclick=()=>{
@@ -798,16 +824,20 @@ if(!rows.length){msg('m-entry','ยังไม่ได้กรอกข้อ
 msg('m-entry','กำลังบันทึก...',true);
 run('saveMonth',[CODE,M,rows],()=>load(()=>{renderEntry();msg('m-entry','บันทึกแล้ว '+rows.length+' กิจกรรม',true)}),e=>msg('m-entry',e,false));
 };
+let OFFE='';
+function offReset(){OFFE='';$('o-item').value=$('o-amt').value=$('o-why').value='';$('btn-off').textContent='เพิ่มรายการ';$('btn-offx').classList.add('hide');}
+$('btn-offx').onclick=offReset;
 $('btn-off').onclick=()=>{
 const o={mo:+$('e-mo').value,dept:$('o-dept').value,item:$('o-item').value.trim(),amt:+$('o-amt').value,why:$('o-why').value.trim()};
-run('addOff',[CODE,o],()=>{$('o-item').value=$('o-amt').value=$('o-why').value='';load(()=>{renderEntry();msg('m-off','เพิ่มแล้ว',true)})},e=>msg('m-off',e,false));
+if(OFFE){const x=D.off.find(y=>y.id===OFFE);o.id=OFFE;o.mo=x?x.mo:o.mo;askPin('ยืนยันแก้ไขรายจ่ายนอกแผน',pin=>run('saveOff',[CODE,o,pin],()=>{offReset();load(()=>{renderEntry();msg('m-off','แก้ไขแล้ว',true)})},e=>msg('m-off',e,false)));return;}
+run('addOff',[CODE,o],()=>{offReset();load(()=>{renderEntry();msg('m-off','เพิ่มแล้ว',true)})},e=>msg('m-off',e,false));
 };
 $('btn-note').onclick=()=>run('saveNote',[CODE,+$('e-mo').value,$('n-i').value,$('n-o').value],()=>load(()=>{renderEntry();msg('m-note','บันทึกแล้ว',true)}),e=>msg('m-note',e,false));
 /* ---------- ตั้งค่า ---------- */
 function setTab(k){
 document.querySelectorAll('#setnav button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
-['me','units','imp','users','log'].forEach(x=>document.querySelector('.sp-'+x).classList.toggle('hide',x!==k));
-if(k==='me')showDevInfo(); if(k==='units')loadUnits(); if(k==='users')loadUsers(); if(k==='log')loadLog();
+['me','acts','units','imp','users','log'].forEach(x=>document.querySelector('.sp-'+x).classList.toggle('hide',x!==k));
+if(k==='me')showDevInfo(); if(k==='acts')loadActs(); if(k==='units')loadUnits(); if(k==='users')loadUsers(); if(k==='log')loadLog();
 }
 document.querySelectorAll('#setnav button').forEach(b=>b.onclick=()=>setTab(b.dataset.s));
 $('btn-cred').onclick=()=>{
@@ -824,7 +854,8 @@ $('btn-forget').onclick=()=>{if(!confirm('ลืมเครื่องนี�
 $('btn-revoke').onclick=()=>{if(!confirm('ออกจากระบบทุกเครื่อง (รวมเครื่องนี้)? ทุกเครื่องต้องยืนยัน OTP ใหม่'))return;run('revokeAll',[CODE],()=>{forgetDev();toLogin('ออกจากระบบทุกเครื่องแล้ว');},e=>msg('m-dev',e,false));};
 function loadUnits(){run('listUnits',[CODE],u=>{
 const used={};D.plan.forEach(p=>{const k=p.unit||p.dept;used[k]=(used[k]||0)+1});
-$('t-units').innerHTML='<thead><tr><th>รหัส</th><th>ชื่อหน่วยงาน</th><th class="n">กิจกรรมในแผน</th></tr></thead><tbody>'+u.map(x=>`<tr class="click" data-c="${esc(x.code)}" data-n="${esc(x.name)}"><td>${esc(x.code)}</td><td>${x.name?esc(x.name):'<span class="tag r">ยังไม่มีชื่อ</span>'}</td><td class="n">${used[x.code]||''}</td></tr>`).join('')+'</tbody>';
+$('t-units').innerHTML='<thead><tr><th>รหัส</th><th>ชื่อหน่วยงาน</th><th class="n">กิจกรรมในแผน</th><th></th></tr></thead><tbody>'+u.map(x=>`<tr class="click" data-c="${esc(x.code)}" data-n="${esc(x.name)}"><td>${esc(x.code)}</td><td>${x.name?esc(x.name):'<span class="tag r">ยังไม่มีชื่อ</span>'}</td><td class="n">${used[x.code]||''}</td><td>${ME.admin&&!used[x.code]?`<button class="btn s ud" data-c="${esc(x.code)}">ลบ</button>`:''}</td></tr>`).join('')+'</tbody>';
+$('t-units').querySelectorAll('.ud').forEach(b=>b.onclick=e=>{e.stopPropagation();askPin('ยืนยันลบหน่วยงาน '+b.dataset.c,pin=>run('deleteUnit',[CODE,b.dataset.c,pin],()=>{msg('m-unit','ลบแล้ว',true);loadUnits()},er=>msg('m-unit',er,false)));});
 $('t-units').querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>{$('un-c').value=tr.dataset.c;$('un-n').value=tr.dataset.n;$('un-n').focus()});
 });}
 $('btn-unit').onclick=()=>run('saveUnit',[CODE,$('un-c').value,$('un-n').value],()=>{msg('m-unit','บันทึกแล้ว',true);$('un-c').value=$('un-n').value='';load(loadUnits)},e=>msg('m-unit',e,false));
@@ -875,8 +906,9 @@ function loadUsers(){run('listUsers',[CODE],u=>{
 $('t-users').innerHTML='<thead><tr><th>Username</th><th>ชื่อ</th><th>บทบาท</th><th>ผู้ดูแล</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>'+
 u.map(x=>`<tr class="click" data-u='${esc(JSON.stringify(x))}'><td>${esc(x.u)}</td><td>${esc(x.name)}</td><td>${x.role==='director'?'ผู้อำนวยการ':'งานยุทธศาสตร์'}</td><td>${x.admin?'✓':''}</td>
 <td>${!x.active?'<span class="tag g">ระงับ</span>':x.locked?'<span class="tag r">ถูกล็อก</span>':x.must?'<span class="tag y">รอตั้ง PIN</span>':'<span class="tag o">ใช้งาน</span>'}</td><td class="hint">${x.last?thDT(x.last):'-'}</td>
-<td><button class="btn s rs" data-u="${esc(x.u)}">รีเซ็ต PIN/ปลดล็อก</button></td></tr>`).join('')+'</tbody>';
-$('t-users').querySelectorAll('tr.click').forEach(tr=>tr.onclick=e=>{if(e.target.classList.contains('rs'))return;const x=JSON.parse(tr.dataset.u);$('us-u').value=x.u;$('us-n').value=x.name;$('us-r').value=x.role;$('us-a').checked=x.admin;$('us-act').checked=x.active;});
+<td style="white-space:nowrap"><button class="btn s rs" data-u="${esc(x.u)}">รีเซ็ต PIN/ปลดล็อก</button>${x.u!==(ME.u||'')?` <button class="btn s du" data-u="${esc(x.u)}" style="color:var(--er)">ลบ</button>`:''}</td></tr>`).join('')+'</tbody>';
+$('t-users').querySelectorAll('tr.click').forEach(tr=>tr.onclick=e=>{if(e.target.tagName==='BUTTON')return;const x=JSON.parse(tr.dataset.u);$('us-u').value=x.u;$('us-n').value=x.name;$('us-r').value=x.role;$('us-a').checked=x.admin;$('us-act').checked=x.active;});
+$('t-users').querySelectorAll('.du').forEach(b=>b.onclick=()=>{if(!confirm('ลบผู้ใช้ '+b.dataset.u+' ?'))return;askPin('ยืนยันลบผู้ใช้ '+b.dataset.u,pin=>run('deleteUser',[CODE,b.dataset.u,pin],()=>{msg('m-user','ลบแล้ว',true);loadUsers()},e=>msg('m-user',e,false)));});
 $('t-users').querySelectorAll('.rs').forEach(b=>b.onclick=()=>askPin('ยืนยันรีเซ็ต PIN และยกเลิกเครื่องที่จำไว้ของ '+b.dataset.u,pin=>run('resetUser',[CODE,b.dataset.u,pin],r=>{showTmp({u:r.u,reset:true});loadUsers()},e=>msg('m-user',e,false))));
 });}
 function showTmp(t){$('us-tmp').innerHTML=`<div class="tmp">แจ้ง <b>${esc(t.u)}</b> ให้เข้าเว็บด้วย Gmail นี้ รับรหัส OTP ทางอีเมล แล้วตั้ง PIN ของตัวเอง<br><span class="hint">${t.reset?'PIN เดิมและเครื่องที่จำไว้ถูกยกเลิกแล้ว':'ผู้ใช้ใหม่ยังไม่มี PIN — ตั้งเองเมื่อเข้าใช้ครั้งแรก'}</span></div>`;}
@@ -892,6 +924,45 @@ const L=LOGS.filter(x=>(!r||x.r===r)&&(!q||(x.u+' '+x.a+' '+x.d).toLowerCase().i
 $('t-log').innerHTML='<thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การกระทำ</th><th>รายละเอียด</th><th>ผล</th></tr></thead><tbody>'+
 L.map(x=>`<tr class="log-r-${esc(x.r)}"><td style="white-space:nowrap">${thDT(x.at)}</td><td>${esc(x.u)}</td><td>${esc(x.a)}</td><td class="hint" style="max-width:420px;word-break:break-word">${esc(x.d)}</td><td>${x.r==='ok'?'<span class="tag o">สำเร็จ</span>':x.r==='fail'?'<span class="tag y">ไม่สำเร็จ</span>':x.r==='lock'?'<span class="tag r">ล็อก</span>':esc(x.r)}</td></tr>`).join('')+'</tbody>';}
 $('lg-q').oninput=$('lg-r').onchange=renderLog; $('btn-log').onclick=loadLog;
+/* ---------- ผู้ดูแลระบบ: จัดการกิจกรรมในแผน ---------- */
+let UNITS=[], AK=null;
+const uName=c=>(UNITS.find(u=>u.code===c)||{}).name||c;
+function loadActs(){run('listUnits',[CODE],u=>{UNITS=u;
+const used=[...new Set(D.plan.map(p=>p.unit))];
+$('ac-u').innerHTML='<option value="">ทุกหน่วยงาน</option>'+UNITS.filter(x=>used.includes(x.code)).map(x=>`<option value="${esc(x.code)}">${esc(x.name||x.code)}</option>`).join('');
+renderActs();});}
+function renderActs(){const u=$('ac-u').value,q=$('ac-q').value.trim().toLowerCase();
+const L=D.plan.filter(p=>(!u||p.unit===u)&&(!q||(p.code+' '+p.name).toLowerCase().includes(q))).sort((a,b)=>a.dept.localeCompare(b.dept,'th')||a.code.localeCompare(b.code));
+$('ac-sum').textContent=L.length+' กิจกรรม · งบรวม '+fmt(sum(L.map(p=>p.budget)))+' บาท';
+$('t-acts').innerHTML='<thead><tr><th>รหัส</th><th>หน่วยงาน</th><th>กิจกรรม</th><th>ประเภท</th><th>ความสำคัญ</th><th class="n">งบทั้งปี</th><th class="n">ใช้จริงสะสม</th><th>ผู้รับผิดชอบ</th></tr></thead><tbody>'+
+L.map(p=>`<tr class="click" data-id="${esc(p.id)}"><td>${esc(p.code)}</td><td>${esc(p.dept)}</td><td>${esc(p.name)}</td><td>${esc(p.type)}</td><td>${esc(p.prio||'')}</td><td class="n">${fmt(p.budget)}</td><td class="n">${fmt(sum(MO.map((_,i)=>actAmt(p.id,i+1))))}</td><td class="hint">${esc(p.owner||'')}</td></tr>`).join('')+'</tbody>';
+$('t-acts').querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>openAct(tr.dataset.id));}
+$('ac-u').onchange=$('ac-q').oninput=renderActs;
+$('btn-acnew').onclick=()=>openAct('');
+function akM(){return [...$('ak-grid').querySelectorAll('input')].map(i=>+i.value||0);}
+function akSum(){const t=sum(akM()),b=+$('ak-b').value||0,ok=Math.abs(t-b)<=1;$('ak-sum').innerHTML=`รวมแผนรายเดือน <b>${fmt(t)}</b> / งบทั้งปี <b>${fmt(b)}</b> `+(ok?'<span class="tag o">ตรงกัน</span>':'<span class="tag r">ต่าง '+fmt(t-b)+'</span>');}
+function akSet(m){$('ak-grid').innerHTML=MO.map((x,i)=>`<label>${MOY[i]}<input type="number" min="0" step="0.01" value="${m[i]||0}"></label>`).join('');$('ak-grid').querySelectorAll('input').forEach(i=>i.oninput=akSum);akSum();}
+function openAct(id){const p=id?D.plan.find(x=>x.id===id):null;AK=p;
+const used={};D.plan.forEach(x=>used[x.unit]=1);
+$('ak-u').innerHTML=UNITS.map(x=>`<option value="${esc(x.code)}">${esc(x.code+' '+(x.name||''))}</option>`).join('');
+$('dl-ty').innerHTML=[...new Set(D.plan.map(x=>x.type))].map(t=>`<option value="${esc(t)}">`).join('');
+$('dl-pr').innerHTML=[...new Set(D.plan.map(x=>x.prio).filter(Boolean))].map(t=>`<option value="${esc(t)}">`).join('');
+$('ak-once').innerHTML=MOY.map((m,i)=>`<option value="${i}">${m}</option>`).join('');
+$('ak-t').textContent=p?'แก้ไขกิจกรรม '+p.code:'เพิ่มกิจกรรม';
+$('ak-u').value=p?p.unit:($('ac-u').value||(UNITS[0]||{}).code||'');$('ak-c').value=p?p.code:'';$('ak-n').value=p?p.name:'';
+$('ak-ty').value=p?p.type:'';$('ak-p').value=p?p.prio||'':'';$('ak-b').value=p?p.budget:'';$('ak-o').value=p?p.owner||'':'';$('ak-why').value='';
+akSet(p?p.m:MO.map(()=>0));$('ak-del').classList.toggle('hide',!p);$('m-ak').textContent='';$('mact').classList.add('on');}
+$('ak-b').oninput=akSum;
+$('ak-even').onclick=()=>{const b=+$('ak-b').value||0,e=Math.floor(b/12*100)/100;akSet(MO.map((_,i)=>i===11?Math.round((b-e*11)*100)/100:e));};
+$('ak-1').onclick=()=>{const b=+$('ak-b').value||0,k=+$('ak-once').value;akSet(MO.map((_,i)=>i===k?b:0));};
+$('ak-save').onclick=()=>{const o={id:AK?AK.id:'',unit:$('ak-u').value,code:$('ak-c').value.trim(),name:$('ak-n').value.trim(),type:$('ak-ty').value.trim(),prio:$('ak-p').value.trim(),budget:+$('ak-b').value||0,m:akM(),owner:$('ak-o').value.trim(),reason:$('ak-why').value.trim()};
+if(!o.code||!o.name){msg('m-ak','กรุณาใส่รหัสและชื่อกิจกรรม',false);return}
+if(Math.abs(sum(o.m)-o.budget)>1){msg('m-ak','แผนรายเดือนรวมต้องเท่ากับงบทั้งปี',false);return}
+if(AK&&!o.reason){msg('m-ak','กรุณาระบุเหตุผลการแก้ไข',false);return}
+askPin((AK?'ยืนยันแก้ไขกิจกรรม ':'ยืนยันเพิ่มกิจกรรม ')+o.code,pin=>run('savePlanItem',[CODE,o,pin],()=>{$('mact').classList.remove('on');load(()=>{prep();renderActs();0})},e=>msg('m-ak',e,false)));};
+$('ak-del').onclick=()=>{if(!AK)return;const a=sum(MO.map((_,i)=>actAmt(AK.id,i+1)));
+if(!confirm('ลบกิจกรรม '+AK.code+' '+AK.name+(a?'\nผลใช้จ่ายที่บันทึกไว้ '+fmt(a)+' บาท จะถูกลบด้วย':'')+'\nลบแล้วกู้คืนไม่ได้ (มีบันทึกใน log)'))return;
+askPin('ยืนยันลบกิจกรรม '+AK.code,pin=>run('deletePlanItem',[CODE,AK.id,pin],()=>{$('mact').classList.remove('on');load(()=>{renderActs()})},e=>msg('m-ak',e,false)));};
 /* ---------- รายงาน PDF: รายเดือน / ไตรมาส / ปี ---------- */
 let RPT='m';
 function rpOpts(){const L=LASTMO;
@@ -994,6 +1065,7 @@ off:window.REAL_PLAN?[{id:'X1',mo:1,dept:plan[0].dept,item:'ซ่อมเค�
 notes:[{mo:window.REAL_PLAN?1:3,issue:'1) ภาพรวมใช้จ่ายสะสมใกล้เคียงแผน\n2) หน่วยงานที่ใช้เกินแผน ขอให้ชี้แจงในที่ประชุม\n3) รายจ่ายนอกแผน ขอความเห็นชอบย้อนหลัง',order:''}]};
 const MU=[{u:'plan@rk.go.th',name:'งานยุทธศาสตร์',role:'strategy',admin:false,active:true,pw:'Plan2570!',pin:'482915',must:false,last:''},
 {u:'director@rk.go.th',name:'ผู้อำนวยการ',role:'director',admin:true,active:true,pw:'Kkb2570!',pin:'730264',must:false,last:''}];
+plan.forEach(p=>{if(!p.unit)p.unit=p.dept});
 const ML=[],SS={},UN=[...new Set(plan.map(p=>p.unit||p.dept))].map(c=>({code:c,name:(plan.find(p=>(p.unit||p.dept)===c)||{}).dept||''}));
 const lg=(u,a,d,r)=>ML.unshift({at:new Date().toISOString(),u,a,d:d||'',r:r||'ok'});
 const me=t=>{const s=SS[t];if(!s)throw new Error('SESSION: กรุณาเข้าสู่ระบบใหม่');if(s.e<Date.now())throw new Error('LOCKED: ครบ 8 ชั่วโมง กรุณาใส่ PIN');return s.x};
@@ -1037,6 +1109,13 @@ saveUser:(t,o,p)=>{const a=ad(t);pinOk(t,p);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.tes
 if(x){if(x===a&&(!o.admin||!o.active))throw new Error('ไม่สามารถถอดสิทธิ์หรือระงับบัญชีตัวเอง');Object.assign(x,{name:o.name,role:o.role,admin:o.admin,active:o.active});if(!o.active)x.ver++;lg(a.u,'แก้ไขผู้ใช้',o.u);return{ok:true}}
 MU.push({u:o.u.toLowerCase(),name:o.name,role:o.role,admin:o.admin,active:true,pin:'',must:true,last:'',ver:1});lg(a.u,'เพิ่มผู้ใช้',o.u);return{ok:true,added:o.u.toLowerCase()}},
 resetUser:(t,u,p)=>{const a=ad(t);pinOk(t,p);const x=MU.find(y=>y.u===u);x.pin='';x.must=true;x.ver++;lg(a.u,'รีเซ็ต PIN ผู้ใช้',u);return{u}},
+savePlanItem:(t,o,p)=>{const a=ad(t);pinOk(t,p);if(Math.abs(o.m.reduce((x,y)=>x+y,0)-o.budget)>1)throw new Error('แผนรายเดือนรวมต้องเท่ากับงบทั้งปี');if(D0.plan.some(q=>q.id!==o.id&&q.unit===o.unit&&q.code===o.code))throw new Error('หน่วยงานนี้มีรหัสกิจกรรม '+o.code+' แล้ว');const dept=(UN.find(u=>u.code===o.unit)||{}).name||o.unit;
+if(o.id){const q=D0.plan.find(y=>y.id===o.id);Object.assign(q,{unit:o.unit,dept,code:o.code,name:o.name,type:o.type||'อื่น ๆ',prio:o.prio,budget:o.budget,m:o.m.slice(),owner:o.owner,adj:'29/11/2569 แก้ไขโดยผู้ดูแล: '+o.reason});lg(a.u,'แก้ไขกิจกรรม',o.id+' '+o.reason);return o.id}
+const id='P'+(9000+D0.plan.length);D0.plan.push({id,unit:o.unit,dept,code:o.code,name:o.name,type:o.type||'อื่น ๆ',prio:o.prio,budget:o.budget,m:o.m.slice(),orig:o.m.slice(),owner:o.owner,adj:''});lg(a.u,'เพิ่มกิจกรรม',id+' '+o.name);return id},
+deletePlanItem:(t,id,p)=>{const a=ad(t);pinOk(t,p);D0.plan=D0.plan.filter(q=>q.id!==id);D0.act=D0.act.filter(q=>q.id!==id);lg(a.u,'ลบกิจกรรม',id);return true},
+saveOff:(t,o,p)=>{const a=ad(t);pinOk(t,p);const x=D0.off.find(y=>y.id===o.id);Object.assign(x,{dept:o.dept,item:o.item,amt:o.amt,why:o.why});lg(a.u,'แก้ไขนอกแผน',o.id);return true},
+deleteUnit:(t,c,p)=>{const a=ad(t);pinOk(t,p);if(D0.plan.some(q=>q.unit===c))throw new Error('ลบไม่ได้ — หน่วยงานนี้ยังมีกิจกรรมในแผน');UN.splice(UN.findIndex(u=>u.code===c),1);lg(a.u,'ลบหน่วยงาน',c);return true},
+deleteUser:(t,u,p)=>{const a=ad(t);pinOk(t,p);if(u===a.u)throw new Error('ไม่สามารถลบบัญชีตัวเอง');MU.splice(MU.findIndex(y=>y.u===u),1);lg(a.u,'ลบผู้ใช้',u);return true},
 getLog:t=>{ad(t);return ML.slice()}
 };
 }

@@ -1,11 +1,11 @@
 /**
 * ระบบติดตามแผนเงินบำรุง ปีงบประมาณ 2570 — โรงพยาบาลร้องกวาง
 * งานยุทธศาสตร์บันทึกผลใช้จ่ายรายเดือน · ผอ./กกบ. ดู dashboard
-* เวอร์ชัน v1.8 (29 พ.ย. 69) — หน้าเว็บอยู่บน GitHub Pages (repo PlanFinn70) ไฟล์นี้เป็น API
+* เวอร์ชัน v1.9 (29 พ.ย. 69) — ผู้ดูแลระบบแก้ไขกิจกรรม/นอกแผน/หน่วยงาน/ผู้ใช้ ได้ทุกอย่างผ่านเว็บ — หน้าเว็บอยู่บน GitHub Pages (repo PlanFinn70) ไฟล์นี้เป็น API
 * เข้าใช้ด้วย Gmail + OTP (จำเครื่องได้ 30 วัน) · PIN 6 หลักใช้งานได้ครั้งละ 8 ชั่วโมง
 * วิธีติดตั้ง: ดู README.md
 */
-const APP_VERSION = 'v1.8';
+const APP_VERSION = 'v1.9';
 const FY = 2570;
 const SH = { plan: 'Plan', act: 'Actual', off: 'OffPlan', note: 'MonthNote', log: 'Log', imp: 'นำเข้าแผน', unit: 'Units', user: 'Users' };
 const MONTHS = ['ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.'];
@@ -147,7 +147,8 @@ requestOtp, verifyOtp, pinLogin, setMyPin,
 logout, lockNow, changePin, revokeAll,
 listUsers, saveUser, resetUser, getLog,
 importFile, listUnits, saveUnit, logPrint,
-getData, saveMonth, savePlanMonths, savePlanPatterns, addOff, voidOff, saveNote
+getData, saveMonth, savePlanMonths, savePlanPatterns, addOff, voidOff, saveNote,
+savePlanItem, deletePlanItem, saveOff, deleteUnit, deleteUser
 };
 try {
 const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
@@ -562,6 +563,102 @@ const v = [mo, String(issue || '').slice(0, 3000), String(order || '').slice(0, 
 log_(me.u, 'บันทึกประเด็น/ข้อสั่งการ', MONTHS[mo - 1], 'ok');
 for (let i = 1; i < d.length; i++) if (+d[i][0] === mo) { s.getRange(i + 1, 1, 1, v.length).setValues([v]); return true; }
 s.appendRow(v); return true;
+}
+/* ================= ผู้ดูแลระบบ: แก้ไขข้อมูลทุกอย่างผ่านหน้าเว็บ ================= */
+const thDate_ = () => Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/') + (new Date().getFullYear() + 543);
+/** เพิ่ม/แก้กิจกรรมในแผน: o = {id?, unit, code, name, type, prio, budget, m:[12], owner, reason} */
+function savePlanItem(t, o, pin) {
+const me = need_(t, 'admin'); checkPin_(t, me, pin);
+const unit = String(o.unit || '').trim(), code = String(o.code || '').trim(), name = String(o.name || '').trim().slice(0, 300);
+if (!unit) throw new Error('กรุณาเลือกหน่วยงาน');
+if (!code) throw new Error('กรุณาใส่รหัสกิจกรรม');
+if (!name) throw new Error('กรุณาใส่ชื่อกิจกรรม');
+const budget = num(o.budget); if (budget < 0) throw new Error('งบทั้งปีต้องไม่ติดลบ');
+const m = (o.m || []).map(num);
+if (m.length !== 12 || m.some(v => v < 0)) throw new Error('แผนรายเดือนต้องครบ 12 เดือนและไม่ติดลบ');
+if (Math.abs(m.reduce((a, b) => a + b, 0) - budget) > 1) throw new Error('แผนรายเดือนรวม ' + m.reduce((a, b) => a + b, 0).toLocaleString() + ' ต้องเท่ากับงบทั้งปี ' + budget.toLocaleString());
+const type = String(o.type || '').trim().slice(0, 80) || 'อื่น ๆ', prio = String(o.prio || '').trim().slice(0, 40), owner = String(o.owner || '').trim().slice(0, 120);
+const reason = String(o.reason || '').trim().slice(0, 200);
+const lock = LockService.getScriptLock(); lock.waitLock(20000);
+try {
+const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.plan), d = s.getDataRange().getValues();
+let at = -1, maxN = 0;
+for (let i = 1; i < d.length; i++) {
+const n = +String(d[i][0]).replace(/\D/g, ''); if (n > maxN) maxN = n;
+if (o.id && String(d[i][0]) === String(o.id)) at = i;
+else if (String(d[i][1]).trim() === unit && String(d[i][2]).trim() === code) throw new Error('หน่วยงานนี้มีรหัสกิจกรรม ' + code + ' แล้ว');
+}
+if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.unit).getDataRange().getValues().slice(1).some(r => String(r[0]).trim() === unit)) upsertUnit_(unit, '');
+if (o.id) {
+if (at < 0) throw new Error('ไม่พบกิจกรรม');
+if (!reason) throw new Error('กรุณาระบุเหตุผลการแก้ไข');
+const r = d[at], old = r.slice(6, 18).map(num);
+const hasOrig = r.length > 30 && r.slice(19, 31).some(v => v !== '');
+if (!hasOrig) s.getRange(at + 1, 20, 1, 12).setValues([r.slice(6, 18)]);
+s.getRange(at + 1, 2, 1, 18).setValues([[unit, code, name, type, budget].concat(m).concat([owner])]);
+s.getRange(at + 1, 32, 1, 2).setValues([[thDate_() + ' แก้ไขโดยผู้ดูแล: ' + reason, prio]]);
+const chg = [];
+if (String(r[1]).trim() !== unit) chg.push('หน่วยงาน ' + r[1] + '→' + unit);
+if (String(r[2]).trim() !== code) chg.push('รหัส ' + r[2] + '→' + code);
+if (String(r[3]) !== name) chg.push('ชื่อ');
+if (String(r[4]) !== type) chg.push('ประเภท ' + r[4] + '→' + type);
+if (num(r[5]) !== budget) chg.push('งบ ' + num(r[5]) + '→' + budget);
+if (old.join() !== m.join()) chg.push('แผนรายเดือน');
+if (String(r[18] || '') !== owner) chg.push('ผู้รับผิดชอบ');
+if (String(r[32] || '') !== prio) chg.push('ความสำคัญ ' + (r[32] || '-') + '→' + (prio || '-'));
+log_(me.u, 'แก้ไขกิจกรรม', r[0] + ' ' + code + ' ' + name + ' · ' + (chg.join(', ') || 'ไม่มีการเปลี่ยนแปลง') + ' · เหตุผล: ' + reason, 'ok');
+return String(r[0]);
+}
+const id = 'P' + ('000' + (maxN + 1)).slice(-4);
+s.appendRow([id, unit, code, name, type, budget].concat(m).concat([owner]).concat(m).concat([reason ? thDate_() + ' เพิ่มโดยผู้ดูแล: ' + reason : '', prio]));
+log_(me.u, 'เพิ่มกิจกรรม', id + ' ' + unit + ' ' + code + ' ' + name + ' งบ ' + budget, 'ok');
+return id;
+} finally { lock.releaseLock(); }
+}
+/** ลบกิจกรรม (พร้อมผลใช้จ่ายของกิจกรรมนั้น) */
+function deletePlanItem(t, id, pin) {
+const me = need_(t, 'admin'); checkPin_(t, me, pin);
+const lock = LockService.getScriptLock(); lock.waitLock(20000);
+try {
+const ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName(SH.plan), d = s.getDataRange().getValues();
+const at = d.findIndex((r, i) => i > 0 && String(r[0]) === String(id)); if (at < 0) throw new Error('ไม่พบกิจกรรม');
+const r = d[at];
+const a = ss.getSheetByName(SH.act), ad = a.getDataRange().getValues(); let n = 0, tot = 0;
+for (let i = ad.length - 1; i >= 1; i--) if (String(ad[i][0]) === String(id)) { tot += num(ad[i][2]); a.deleteRow(i + 1); n++; }
+s.deleteRow(at + 1);
+log_(me.u, 'ลบกิจกรรม', id + ' ' + r[1] + ' ' + r[2] + ' ' + r[3] + ' งบ ' + num(r[5]) + ' · ลบผลใช้จ่าย ' + n + ' รายการ รวม ' + tot, 'ok');
+return true;
+} finally { lock.releaseLock(); }
+}
+/** แก้รายจ่ายนอกแผน: o = {id, mo, dept, item, amt, why} */
+function saveOff(t, o, pin) {
+const me = need_(t, 'admin'); checkPin_(t, me, pin);
+if (!o.dept || !o.item || !(num(o.amt) > 0) || !(+o.mo >= 1 && +o.mo <= 12)) throw new Error('กรอกเดือน หน่วยงาน รายการ และจำนวนเงิน');
+const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.off), d = s.getDataRange().getValues();
+for (let i = 1; i < d.length; i++) if (String(d[i][0]) === String(o.id)) {
+s.getRange(i + 1, 2, 1, 5).setValues([[+o.mo, String(o.dept), String(o.item).slice(0, 200), num(o.amt), String(o.why || '').slice(0, 300)]]);
+log_(me.u, 'แก้ไขนอกแผน', o.id + ' ' + d[i][3] + ' ' + num(d[i][4]) + ' → ' + o.item + ' ' + num(o.amt), 'ok');
+return true;
+}
+throw new Error('ไม่พบรายการ');
+}
+/** ลบหน่วยงาน (ต้องไม่มีกิจกรรมในแผน) */
+function deleteUnit(t, code, pin) {
+const me = need_(t, 'admin'); checkPin_(t, me, pin);
+code = String(code || '').trim();
+if (rows_(SpreadsheetApp.getActiveSpreadsheet(), SH.plan).some(r => String(r[1]).trim() === code)) throw new Error('ลบไม่ได้ — หน่วยงานนี้ยังมีกิจกรรมในแผน');
+const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.unit), d = s.getDataRange().getValues();
+for (let i = d.length - 1; i >= 1; i--) if (String(d[i][0]).trim() === code) { s.deleteRow(i + 1); log_(me.u, 'ลบหน่วยงาน', code + ' ' + d[i][1], 'ok'); return true; }
+throw new Error('ไม่พบหน่วยงาน');
+}
+/** ลบผู้ใช้ (ลบตัวเองไม่ได้) */
+function deleteUser(t, username, pin) {
+const s = need_(t, 'admin'); checkPin_(t, s, pin);
+const x = user_(username); if (!x) throw new Error('ไม่พบผู้ใช้');
+if (x.u === s.u) throw new Error('ไม่สามารถลบบัญชีตัวเอง');
+SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SH.user).deleteRow(x.row); cache_().remove('users');
+log_(s.u, 'ลบผู้ใช้', x.u + ' ' + x.role, 'ok');
+return true;
 }
 /* ================= helpers ================= */
 function rows_(ss, n) { const s = ss.getSheetByName(n); if (!s || s.getLastRow() < 2) return []; return s.getDataRange().getValues().slice(1); }
