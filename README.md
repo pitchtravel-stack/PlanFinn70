@@ -39,7 +39,7 @@
 5. GitHub → Settings → Pages → Branch `main` / root
 6. ผู้ใช้เดิมใช้ Gmail เดิมได้เลย — ยืนยัน OTP แล้วตั้ง PIN ใหม่ (username ในชีต Users ต้องเป็น Gmail ที่รับอีเมลได้)
 
-> ถ้า `API_URL` ว่าง เว็บทำงาน **โหมดทดลอง**: plan@rk.go.th / director@rk.go.th · OTP 123456 · PIN 482915 / 730264
+> ถ้า `API_URL` ว่าง เว็บทำงาน **โหมดทดลอง**: demo.plan@example.com / demo.director@example.com · OTP 123456 · PIN 246810 / 135790
 > แก้ `Code.gs` แล้วต้อง Deploy → New version ทุกครั้ง (URL เดิม)
 
 ## ชีต Users (v1.8)

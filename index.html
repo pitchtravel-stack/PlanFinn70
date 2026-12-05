@@ -188,7 +188,7 @@ main{max-width:none;padding:0}.panel,.kpi{break-inside:avoid}.kpi .v{font-size:2
 </div>
 <div id="m-login" class="msg"></div>
 <div class="hint" style="margin-top:10px">ไม่ได้รับอีเมล ตรวจโฟลเดอร์สแปม · Gmail ยังไม่มีสิทธิ์ ติดต่อผู้ดูแลระบบ</div>
-<div id="demo-login" class="hint hide" style="margin-top:12px">โหมดทดลอง: <b>plan@rk.go.th</b> หรือ <b>director@rk.go.th</b> · OTP <b>123456</b> · PIN 482915 / 730264</div>
+<div id="demo-login" class="hint hide" style="margin-top:12px">โหมดทดลอง: <b>demo.plan@example.com</b> หรือ <b>demo.director@example.com</b> · OTP <b>123456</b> · PIN 246810 / 135790</div>
 </div>
 <div id="v-must" class="login hide">
 <h2 id="mu-t">ตั้ง PIN 6 หลัก</h2>
@@ -1207,8 +1207,8 @@ const D0={role:'',fy:2570,months:MO,plan,act:actv,
 off:window.REAL_PLAN?[{id:'X1',mo:1,dept:plan[0].dept,item:'ซ่อมเครื่องกำเนิดไฟฟ้าฉุกเฉิน (ตัวอย่าง)',amt:85000,why:'ชำรุดเร่งด่วน ผอ.อนุมัติ'}]:[{id:'X1',mo:2,dept:'งานซ่อมบำรุง',item:'ซ่อมเครื่องกำเนิดไฟฟ้าฉุกเฉิน',amt:185000,why:'ชำรุดเร่งด่วน ผอ.อนุมัติ'},{id:'X2',mo:3,dept:'งานอุบัติเหตุฉุกเฉิน',item:'เครื่องดูดเสมหะทดแทน',amt:42000,why:'ชำรุดใช้งานไม่ได้'}],
 notes:[{mo:window.REAL_PLAN?1:3,issue:'1) ภาพรวมใช้จ่ายสะสมใกล้เคียงแผน\n2) หน่วยงานที่ใช้เกินแผน ขอให้ชี้แจงในที่ประชุม\n3) รายจ่ายนอกแผน ขอความเห็นชอบย้อนหลัง',order:''}]};
 D0.reasons=[];
-const MU=[{u:'plan@rk.go.th',name:'งานยุทธศาสตร์',role:'strategy',admin:false,active:true,pw:'Plan2570!',pin:'482915',must:false,last:''},
-{u:'director@rk.go.th',name:'ผู้อำนวยการ',role:'director',admin:true,active:true,pw:'Kkb2570!',pin:'730264',must:false,last:''}];
+const MU=[{u:'demo.plan@example.com',name:'งานยุทธศาสตร์',role:'strategy',admin:false,active:true,pw:'',pin:'246810',must:false,last:''},
+{u:'demo.director@example.com',name:'ผู้อำนวยการ',role:'director',admin:true,active:true,pw:'',pin:'135790',must:false,last:''}];
 plan.forEach(p=>{if(!p.unit)p.unit=p.dept});
 const ML=[],SS={},UN=[...new Set(plan.map(p=>p.unit||p.dept))].map(c=>({code:c,name:(plan.find(p=>(p.unit||p.dept)===c)||{}).dept||''}));
 const lg=(u,a,d,r)=>ML.unshift({at:new Date().toISOString(),u,a,d:d||'',r:r||'ok'});
@@ -1220,7 +1220,7 @@ const pinOk=(t,p)=>pinChk(me(t),p,'ยืนยันด้วย PIN');
 const devX=d=>{const p=String(d||'').split('|'),x=MU.find(y=>y.u===p[1]&&y.active);if(!x||String(x.ver)!==p[2]||+p[3]<Date.now())throw new Error('SESSION: กรุณายืนยันตัวตนด้วย OTP ใหม่');return{x,o:+p[4]}};
 const sess=x=>{const t='T'+Date.now()+Math.random().toString(36).slice(2,6),e=Date.now()+8*3600000;SS[t]={x,e};return{token:t,exp:e,u:x.u,name:x.name,role:x.role,admin:x.admin,hours:8}};
 MU.forEach(x=>x.ver=1);
-lg('director@rk.go.th','เข้าสู่ระบบ','','ok');lg('plan@rk.go.th','บันทึกผล','ต.ค. 27 กิจกรรม','ok');lg('unknown@gmail.com','เข้าสู่ระบบ','ไม่พบผู้ใช้/ถูกระงับ','fail');
+lg('demo.director@example.com','เข้าสู่ระบบ','','ok');lg('demo.plan@example.com','บันทึกผล','ต.ค. 27 กิจกรรม','ok');lg('unknown@gmail.com','เข้าสู่ระบบ','ไม่พบผู้ใช้/ถูกระงับ','fail');
 MOCK={
 requestOtp:e=>{const u=String(e).trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u))throw new Error('กรุณาใส่ Gmail ให้ถูกต้อง');lg(u,'ขอ OTP','',MU.some(y=>y.u===u&&y.active)?'ok':'fail');return{msg:'ถ้าอีเมลนี้มีสิทธิ์ใช้งาน ระบบได้ส่งรหัส OTP ไปแล้ว (โหมดทดลอง: 123456)',minutes:10}},
 verifyOtp:(e,c,rem)=>{const u=String(e).trim().toLowerCase(),x=MU.find(y=>y.u===u&&y.active);if(String(c).trim()!=='123456')throw new Error('รหัสไม่ถูกต้อง');if(!x)throw new Error('บัญชีนี้ไม่มีสิทธิ์ใช้งาน');const n=Date.now(),exp=n+(rem?30*86400000:15*60000);x.last=new Date().toISOString();lg(u,'ยืนยัน OTP',rem?'จำเครื่อง 30 วัน':'ไม่จำเครื่อง');return{dev:['D',u,x.ver,exp,n].join('|'),exp,u,name:x.name,needPin:!x.pin||x.must}},
